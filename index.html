@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SchoolMate · Twój szkolny asystent</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="backdrop" class="sm-backdrop"></div>
+
+  <div id="login-view" class="sm-login-wrap" hidden>
+    <div class="sm-brand">
+      <span class="sm-mark">✦</span>
+      <div>School<span>Mate</span><small>TWÓJ SZKOLNY ASYSTENT</small></div>
+    </div>
+    <h2 style="margin:0 0 0.75rem; font-size:1.15rem;">🔐 Logowanie SchoolMate</h2>
+    <form id="login-form" style="display:flex; flex-direction:column; gap:0.75rem;">
+      <div>
+        <label class="sm-caption" for="login-username">Login</label>
+        <input id="login-username" class="sm-input" type="text" autocomplete="username" required>
+      </div>
+      <div>
+        <label class="sm-caption" for="login-password">Hasło</label>
+        <input id="login-password" class="sm-input" type="password" autocomplete="current-password" required>
+      </div>
+      <div id="login-error" class="sm-alert sm-alert-err" hidden></div>
+      <button class="sm-btn sm-btn-primary sm-btn-full" type="submit">Zaloguj</button>
+    </form>
+  </div>
+
+  <div id="app-view" class="sm-layout" hidden>
+    <aside id="sidebar" class="sm-sidebar" aria-label="Panel boczny">
+      <div class="sm-brand">
+        <span class="sm-mark">✦</span>
+        <div>School<span>Mate</span><small>TWÓJ SZKOLNY ASYSTENT</small></div>
+      </div>
+
+      <button id="new-chat-btn" class="sm-btn sm-btn-primary sm-btn-full" type="button">
+        <span class="sm-btn-icon">+</span><span class="sm-btn-text">Nowa rozmowa</span>
+      </button>
+
+      <div class="sm-section-label">TWOJE ROZMOWY</div>
+      <input id="conv-search" class="sm-input" type="search" placeholder="Szukaj rozmowy…" hidden>
+      <div id="conv-list" class="sm-conv-list"></div>
+
+      <p class="sm-caption">Historia jest przypisana do Twojego konta. Zapisz rozmowę, jeśli chcesz ją pobrać jako plik.</p>
+
+      <div id="conv-actions" style="display:flex; flex-direction:column; gap:0.45rem;" hidden>
+        <button id="export-chat-btn" class="sm-btn sm-btn-full" type="button">
+          <span class="sm-btn-icon">⬇</span><span class="sm-btn-text">Zapisz rozmowę</span>
+        </button>
+        <details class="sm-expander">
+          <summary>Usuń tę rozmowę</summary>
+          <div class="sm-expander-body">
+            <p class="sm-caption">Rozmowa zostanie usunięta z bieżącej sesji.</p>
+            <button id="delete-chat-btn" class="sm-btn sm-btn-full" type="button">Usuń rozmowę</button>
+          </div>
+        </details>
+      </div>
+
+      <hr class="sm-divider">
+
+      <div class="sm-school">
+        <span>IV LO · ZIELONA GÓRA</span>
+        <strong>O Lotniku. Dla Ciebie.</strong>
+        <p>Szkolne sprawy w jednym miejscu.</p>
+      </div>
+
+      <label id="dev-toggle-wrap" style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; font-size:0.84rem; cursor:pointer;">
+        <span>Dev Mode</span>
+        <input id="dev-mode-toggle" type="checkbox">
+      </label>
+
+      <div id="dev-sidebar-panel" hidden>
+        <p class="sm-caption">Tryb diagnostyczny · tylko bieżąca sesja</p>
+        <details class="sm-expander">
+          <summary>Konfiguracja i użycie</summary>
+          <div class="sm-expander-body">
+            <pre id="dev-config-json" style="white-space:pre-wrap; font-size:0.75rem; margin:0;"></pre>
+            <p class="sm-caption" style="margin-top:0.5rem;">Ustawienia są tylko do odczytu. Zmiany w .env wymagają restartu backendu.</p>
+          </div>
+        </details>
+      </div>
+
+      <div id="user-footer" style="margin-top:auto; display:flex; flex-direction:column; gap:0.4rem;" hidden>
+        <hr class="sm-divider">
+        <div id="user-info" class="sm-caption"></div>
+        <a id="admin-link" class="sm-btn sm-btn-full" href="./admin.html" hidden>Panel administratora</a>
+        <button id="logout-btn" class="sm-btn sm-btn-full" type="button">Wyloguj</button>
+      </div>
+    </aside>
+
+    <main class="sm-main">
+      <div class="sm-container">
+        <header class="sm-topbar">
+          <div class="sm-topbar-left">
+            <button id="mobile-menu-btn" class="sm-btn sm-mobile-menu-btn" type="button" aria-label="Menu">☰</button>
+            <span><b>SchoolMate</b><i>/</i>Twój szkolny asystent</span>
+          </div>
+          <div class="sm-topbar-right">
+            <span id="dev-badge" class="sm-dev-badge" hidden>DEV MODE</span>
+            <span class="sm-context">IV LO · Lotnik</span>
+          </div>
+        </header>
+
+        <section id="welcome-view">
+          <div class="sm-hero">
+            <div class="sm-hero-copy">
+              <div class="sm-eyebrow"><span></span> MNIEJ SZUKANIA. WIĘCEJ WIEDZY.</div>
+              <h1>Twoja szkoła.<br><span>Odpowiedzi pod ręką.</span></h1>
+              <p>Pytaj o Lotnika — od szkolnych zasad po codzienne sprawy. SchoolMate pomoże Ci znaleźć odpowiedź w materiałach szkoły.</p>
+              <div class="sm-pills"><span>✦ Dla uczniów</span><span>◈ Ze źródłami</span></div>
+            </div>
+            <div class="sm-hero-art">
+              <img src="/assets/schoolmate/brand.jpg" alt="Logo SchoolMate: książka i uścisk dłoni w kolorach fioletu i cyjanu" onerror="this.style.display='none'">
+            </div>
+          </div>
+
+          <div class="sm-starters-heading">
+            <h2>Od czego zaczynamy?</h2>
+            <span>Wybierz temat lub wpisz własne pytanie poniżej.</span>
+          </div>
+
+          <div id="starter-cards" class="sm-suggestions-grid"></div>
+          <div class="sm-note">✧ &nbsp; Konkretne pytanie ułatwia znalezienie trafnej odpowiedzi.</div>
+        </section>
+
+        <section id="chat-view" hidden style="flex:1; display:flex; flex-direction:column;">
+          <div class="sm-conv-header">
+            <h1 id="conv-title">Nowa rozmowa</h1>
+            <p>Zapytaj dalej — SchoolMate uwzględni kontekst tej rozmowy.</p>
+          </div>
+          <div id="messages-list" class="sm-messages"></div>
+        </section>
+
+        <div class="sm-composer-wrap">
+          <div id="popular-wrap" hidden>
+            <div class="sm-section-label">PROPONOWANE PYTANIA (NAJCZĘŚCIEJ ZADAWANE)</div>
+            <div id="popular-grid" class="sm-popular-grid"></div>
+          </div>
+
+          <form id="chat-form" class="sm-composer">
+            <textarea id="question-input" rows="1" maxlength="4000" placeholder="O co chcesz zapytać?"></textarea>
+            <button id="send-btn" class="sm-btn sm-btn-primary" type="submit"><span class="sm-btn-text">Wyślij</span></button>
+          </form>
+          <div class="sm-disclaimer">SchoolMate może się pomylić. Sprawdzaj źródła odpowiedzi.</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="dev-modal" class="sm-backdrop" hidden style="display:grid; place-items:center; z-index:50;">
+    <div class="sm-login-wrap" style="margin:0; width:min(400px, calc(100vw - 2rem));">
+      <h3 style="margin:0 0 0.4rem;">🔐 Hasło Dev Mode</h3>
+      <p class="sm-caption" style="margin-bottom:0.75rem;">Podaj hasło Dev Mode skonfigurowane w pliku .env, aby włączyć diagnostykę.</p>
+      <form id="dev-unlock-form" style="display:flex; flex-direction:column; gap:0.7rem;">
+        <input id="dev-unlock-pass" class="sm-input" type="password" placeholder="Hasło Dev Mode" required>
+        <div id="dev-unlock-error" class="sm-alert sm-alert-err" hidden></div>
+        <div class="sm-grid-2">
+          <button class="sm-btn sm-btn-primary" type="submit"><span class="sm-btn-text">Odblokuj</span></button>
+          <button id="dev-unlock-cancel" class="sm-btn" type="button"><span class="sm-btn-text">Anuluj</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
