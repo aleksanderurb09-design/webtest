@@ -1,4 +1,4 @@
-import { apiFetch, loadRuntimeConfig, setStoredToken } from "./js/api.js";
+import { apiFetch, setStoredToken } from "./js/api.js";
 import { escapeHtml } from "./js/markdown.js";
 
 const el = (id) => document.getElementById(id);
@@ -693,38 +693,9 @@ function setupControls() {
   });
 }
 
-let admRetryTimer = null;
-
-function showAdminUnavailable() {
-  el("admin-login-view").hidden = true;
-  el("admin-app-view").hidden = true;
-  el("admin-unavailable-view").hidden = false;
-  el("adm-retry-status").textContent = "Automatyczna próba połączenia za 5 s…";
-  if (admRetryTimer) clearTimeout(admRetryTimer);
-  admRetryTimer = setTimeout(() => {
-    admRetryTimer = null;
-    initAdmin();
-  }, 5000);
-}
-
-el("adm-retry-btn").addEventListener("click", () => {
-  if (admRetryTimer) { clearTimeout(admRetryTimer); admRetryTimer = null; }
-  initAdmin();
-});
-
-window.addEventListener("schoolmate:unauthorized", () => {
-  if (admRetryTimer) { clearTimeout(admRetryTimer); admRetryTimer = null; }
-  el("admin-unavailable-view").hidden = true;
-  el("admin-app-view").hidden = true;
-  el("admin-login-view").hidden = false;
-});
-
 async function initAdmin() {
-  if (admRetryTimer) { clearTimeout(admRetryTimer); admRetryTimer = null; }
   try {
-    await loadRuntimeConfig();
     const me = await apiFetch("/api/auth/me");
-    el("admin-unavailable-view").hidden = true;
     if (!me.authenticated || !["admin", "sudoadmin"].includes(me.role)) {
       el("admin-login-view").hidden = false;
       el("admin-app-view").hidden = true;
@@ -735,12 +706,7 @@ async function initAdmin() {
     el("admin-login-view").hidden = true;
     el("admin-app-view").hidden = false;
     await refreshAllData();
-  } catch (err) {
-    if (err && err.isServiceUnavailable) {
-      showAdminUnavailable();
-      return;
-    }
-    el("admin-unavailable-view").hidden = true;
+  } catch {
     el("admin-login-view").hidden = false;
     el("admin-app-view").hidden = true;
   }

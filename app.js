@@ -1,4 +1,4 @@
-import { apiFetch, fetchAuthorizedBlob, loadRuntimeConfig, setStoredToken, streamChat } from "./js/api.js";
+import { apiFetch, apiUrl, setStoredToken, streamChat } from "./js/api.js";
 import { escapeHtml, renderMarkdown } from "./js/markdown.js";
 
 const STARTER_CARDS = [
@@ -564,33 +564,12 @@ function renderMessages() {
         const awrap = document.createElement("div");
         awrap.className = "sm-attachments";
         attachments.forEach((att) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "sm-btn";
-          btn.innerHTML = `<span class="sm-btn-icon">⬇</span><span class="sm-btn-text">Pobierz: ${escapeHtml(att.label || att.name || "PDF")}</span>`;
-          btn.addEventListener("click", async () => {
-            btn.disabled = true;
-            try {
-              const blob = await fetchAuthorizedBlob(att.download_url || "");
-              const objUrl = URL.createObjectURL(blob);
-              const link = document.createElement("a");
-              link.href = objUrl;
-              link.download = att.name || "dokument.pdf";
-              document.body.appendChild(link);
-              link.click();
-              link.remove();
-              setTimeout(() => URL.revokeObjectURL(objUrl), 60000);
-            } catch (err) {
-              if (err.isServiceUnavailable) {
-                showServiceUnavailableView();
-              } else {
-                alert(err.message || "Nie udało się pobrać załącznika.");
-              }
-            } finally {
-              btn.disabled = false;
-            }
-          });
-          awrap.appendChild(btn);
+          const a = document.createElement("a");
+          a.className = "sm-btn";
+          a.href = apiUrl(att.download_url || "");
+          a.download = att.name || "dokument.pdf";
+          a.textContent = `⬇ Pobierz: ${att.label || att.name || "PDF"}`;
+          awrap.appendChild(a);
         });
         card.appendChild(awrap);
       }
@@ -815,73 +794,12 @@ async function bootstrap() {
     await initSession();
   });
 
-  el("retry-connect-btn").addEventListener("click", () => {
-    clearRetryTimers();
-    unavailableBackoffSec = 3;
-    initSession();
-  });
-
-  window.addEventListener("schoolmate:unauthorized", () => {
-    clearRetryTimers();
-    state.user = null;
-    state.devMode = false;
-    state.devAllowed = false;
-    el("service-unavailable-view").hidden = true;
-    el("app-view").hidden = true;
-    el("login-view").hidden = false;
-    el("login-error").textContent = "Sesja wygasła. Zaloguj się ponownie.";
-    el("login-error").hidden = false;
-  });
-
   await initSession();
 }
 
-let retryTimer = null;
-let countdownTimer = null;
-let unavailableBackoffSec = 3;
-
-function clearRetryTimers() {
-  if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
-  if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
-}
-
-function showServiceUnavailableView() {
-  el("login-view").hidden = true;
-  el("app-view").hidden = true;
-  el("service-unavailable-view").hidden = false;
-
-  clearRetryTimers();
-  let remaining = unavailableBackoffSec;
-  const statusEl = el("unavailable-retry-status");
-  const updateLabel = () => {
-    statusEl.textContent = remaining > 0
-      ? `Automatyczna próba ponownego połączenia za ${remaining} s…`
-      : "Łączenie z usługą SchoolMate…";
-  };
-  updateLabel();
-  countdownTimer = setInterval(() => {
-    remaining = Math.max(0, remaining - 1);
-    updateLabel();
-  }, 1000);
-
-  retryTimer = setTimeout(() => {
-    clearRetryTimers();
-    unavailableBackoffSec = Math.min(30, unavailableBackoffSec * 2);
-    initSession();
-  }, unavailableBackoffSec * 1000);
-}
-
 async function initSession() {
-  clearRetryTimers();
   try {
-    await loadRuntimeConfig();
     const h = await apiFetch("/api/health");
-    if (!h || !h.ok) {
-      showServiceUnavailableView();
-      return;
-    }
-    unavailableBackoffSec = 3;
-    el("service-unavailable-view").hidden = true;
     state.authRequired = Boolean(h.auth_required);
     state.devAllowed = Boolean(h.dev_mode_allowed);
     state.user = h.session || null;
@@ -896,13 +814,19 @@ async function initSession() {
     await Promise.all([loadUserConversations(), loadSuggestions()]);
     renderAll();
   } catch (err) {
-    if (err && err.isUnauthorized) {
-      el("service-unavailable-view").hidden = true;
-      el("app-view").hidden = true;
-      el("login-view").hidden = false;
-      return;
+    el("login-view").hidden = true;
+    el("app-view").hidden = false;
+    renderAll();
+    const chat = currentChat();
+    if (!chat.messages.length) {
+      chat.messages.push({
+        role: "assistant",
+        error: true,
+        question: "",
+        content: err.message,
+      });
+      renderMessages();
     }
-    showServiceUnavailableView();
   }
 }
 
