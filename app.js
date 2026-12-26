@@ -655,7 +655,11 @@ async function sendQuestion(rawQuestion, { retry = false } = {}) {
       history,
       devMode: state.devMode,
       onStatus: (s) => {
-        loadingMsg.loadingText = s.message || "Przetwarzam…";
+        if (s && s.stage === "queued") {
+          loadingMsg.loadingText = s.message || "Serwer jest chwilowo obciążony — trwa oczekiwanie na wolne zasoby…";
+        } else {
+          loadingMsg.loadingText = (s && s.message) || "Przetwarzam…";
+        }
         renderMessages();
       },
     });
