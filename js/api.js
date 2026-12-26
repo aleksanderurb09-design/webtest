@@ -4,11 +4,6 @@
  * Bezpieczeństwo tokena po stronie klienta (cross-origin GitHub Pages -> tunel HTTPS):
  * - Token sesji (HMAC-SHA256 z ograniczonym TTL) trafia do sessionStorage zamiast localStorage,
  *   dzięki czemu znika po zamknięciu karty i jest wysyłany jako Authorization: Bearer <token>.
-<<<<<<< HEAD
-=======
- * - Ponieważ każdy skrypt uruchomiony w originie strony może odczytać sessionStorage (ryzyko XSS),
- *   frontend nie ładuje obcych skryptów/analityki i sanityzuje treść Markdown przez escapeHtml.
->>>>>>> 82461f2dd50e681f7b9dc86bcc0ee77cec3e3224
  * - Przy odpowiedzi 401 token jest natychmiast usuwany i wymuszane jest ponowne logowanie.
  */
 export function getApiBase() {
@@ -24,55 +19,6 @@ function isRemoteHosting() {
   const proto = String(window.location.protocol || "").toLowerCase();
   const host = String(window.location.hostname || "").toLowerCase();
   return host.endsWith(".github.io") || (proto === "https:" && Boolean(host));
-}
-
-export async function loadRuntimeConfig() {
-  let data = null;
-  try {
-    const res = await fetchWithTimeout(
-      `./config.json?t=${Date.now()}`,
-      {
-        method: "GET",
-        cache: "no-store",
-        headers: {
-          "Cache-Control": "no-cache, no-store, must-revalidate",
-          Pragma: "no-cache",
-        },
-      },
-      6000,
-    );
-    if (res.ok) {
-      data = await res.json();
-    }
-  } catch {
-    data = null;
-  }
-
-  const rawUrl = data && typeof data.apiUrl === "string" ? data.apiUrl.trim().replace(/\/+$/, "") : "";
-  if (rawUrl) {
-    let parsed;
-    try {
-      parsed = new URL(rawUrl);
-    } catch {
-      throw makeUnavailableError();
-    }
-    if (!["https:", "http:"].includes(parsed.protocol)) {
-      throw makeUnavailableError();
-    }
-    window.SCHOOLMATE_API_BASE = rawUrl;
-    return rawUrl;
-  }
-
-  const fallback = getApiBase();
-  if (fallback) {
-    return fallback;
-  }
-
-  // Na zewnętrznym hostingu (np. GitHub Pages) brak lub pusty apiUrl oznacza brak skonfigurowanego tunelu.
-  if (isRemoteHosting()) {
-    throw makeUnavailableError();
-  }
-  return "";
 }
 
 const TOKEN_STORAGE_KEY = "schoolmate_session_token";
@@ -106,37 +52,6 @@ function handleUnauthorized(status) {
   if (status === 401) {
     setStoredToken("");
     window.dispatchEvent(new CustomEvent("schoolmate:unauthorized"));
-<<<<<<< HEAD
-=======
-  }
-}
-
-async function parseError(res) {
-  const ctype = res.headers.get("content-type") || "";
-  if (ctype.includes("application/json")) {
-    try {
-      const data = await res.json();
-      if (data && data.detail) return data.detail;
-    } catch {
-      /* fallback below */
-    }
-  }
-  if (UNAVAILABLE_STATUSES.has(res.status)) {
-    return SERVICE_UNAVAILABLE_MSG;
-  }
-  return `Błąd serwera (${res.status})`;
-}
-
-async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
-  const controller = new AbortController();
-  const timer = timeoutMs > 0 ? setTimeout(() => controller.abort(), timeoutMs) : null;
-  try {
-    return await fetch(url, { ...options, signal: controller.signal });
-  } catch {
-    throw makeUnavailableError();
-  } finally {
-    if (timer) clearTimeout(timer);
->>>>>>> 82461f2dd50e681f7b9dc86bcc0ee77cec3e3224
   }
 }
 
@@ -272,16 +187,6 @@ export async function fetchAuthorizedBlob(path, timeoutMs = 25000) {
     timeoutMs,
   );
   if (!res.ok) {
-<<<<<<< HEAD
-=======
-    if (res.status === 503 && (res.headers.get("content-type") || "").includes("application/json")) {
-      const msg = await parseError(res);
-      const err = new Error(msg);
-      err.status = 503;
-      err.isOverloaded = true;
-      throw err;
-    }
->>>>>>> 82461f2dd50e681f7b9dc86bcc0ee77cec3e3224
     if (UNAVAILABLE_STATUSES.has(res.status)) {
       const err = makeUnavailableError();
       err.status = res.status;
