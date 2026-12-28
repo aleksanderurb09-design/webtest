@@ -3,15 +3,6 @@ import { escapeHtml } from "./js/markdown.js";
 
 const el = (id) => document.getElementById(id);
 
-function safeDecode(value) {
-  const raw = String(value ?? "");
-  try {
-    return decodeURIComponent(raw);
-  } catch {
-    return raw;
-  }
-}
-
 const state = {
   activeTab: "upload",
   role: "admin",
@@ -108,16 +99,15 @@ async function loadSources() {
       ? ` · Ważność: ${row.valid_from || "—"} → ${row.valid_to || "—"}`
       : "";
 
-    const titleText = safeDecode(row.title);
-    const sourceText = safeDecode(row.source);
     card.innerHTML = `
-      <h4 class="sm-doc-title">${escapeHtml(titleText)} ${pill(row.status, row.status)} ${pill(row.job_status, row.job_status)}</h4>
-      <div class="sm-caption sm-doc-meta">ID: <code>${escapeHtml(docId)}</code> · Kategoria: <b>${escapeHtml(row.category)}</b> · Plik: <code>${escapeHtml(sourceText)}</code> · Chunki: <b>${row.chunks}</b>${escapeHtml(validity)}</div>
+      <h4 style="margin:0 0 0.35rem;">${escapeHtml(row.title)} ${pill(row.status, row.status)} ${pill(row.job_status, row.job_status)}</h4>
+      <div class="sm-caption">ID: <code>${escapeHtml(docId)}</code> · Kategoria: <b>${escapeHtml(row.category)}</b> · Plik: <code>${escapeHtml(row.source)}</code> · Chunki: <b>${row.chunks}</b>${escapeHtml(validity)}</div>
       ${row.error ? `<div class="sm-alert sm-alert-err">Błąd indeksowania: ${escapeHtml(row.error)}</div>` : ""}
     `;
 
     const actions = document.createElement("div");
-    actions.className = "sm-doc-actions";
+    actions.className = "sm-grid-4";
+    actions.style.marginTop = "0.7rem";
 
     const btnToggle = document.createElement("button");
     btnToggle.type = "button";
@@ -137,7 +127,7 @@ async function loadSources() {
     btnReindex.textContent = "Reindeksuj";
     btnReindex.addEventListener("click", async () => {
       await apiFetch(`/api/admin/sources/${docId}/reindex`, { method: "POST" });
-      toast(`Dodano "${titleText}" do kolejki reindeksacji.`);
+      toast(`Dodano "${row.title}" do kolejki reindeksacji.`);
       await refreshAllData();
     });
 
@@ -171,7 +161,7 @@ async function loadSources() {
     if (state.confirmDeleteId === docId) {
       const confirmBox = document.createElement("div");
       confirmBox.className = "sm-alert sm-alert-warn";
-      confirmBox.innerHTML = `<p style="margin:0 0 0.5rem;">Czy na pewno usunąć źródło <b>${escapeHtml(titleText)}</b> oraz jego chunki z FAISS/BM25?</p>`;
+      confirmBox.innerHTML = `<p style="margin:0 0 0.5rem;">Czy na pewno usunąć źródło <b>${escapeHtml(row.title)}</b> oraz jego chunki z FAISS/BM25?</p>`;
       const cGrid = document.createElement("div");
       cGrid.className = "sm-grid-2";
 
@@ -215,7 +205,7 @@ async function loadSources() {
 async function loadSourceDetail(docId) {
   const detail = await apiFetch(`/api/admin/sources/${docId}`);
   el("mg-detail-wrap").hidden = false;
-  el("mg-detail-title").textContent = `Szczegóły źródła: ${safeDecode(detail.title)}`;
+  el("mg-detail-title").textContent = `Szczegóły źródła: ${detail.title}`;
   const { chunk_items: chunks = [], ...metaOnly } = detail;
   el("mg-detail-meta").textContent = JSON.stringify(metaOnly, null, 2);
 
@@ -286,7 +276,7 @@ async function loadQuestions() {
   for (const row of unans) {
     const qid = row.id;
     let badge;
-    if (row.linked_document_id) badge = pill(`Powiązane: ${safeDecode(row.linked_source)}`, "indexed");
+    if (row.linked_document_id) badge = pill(`Powiązane: ${row.linked_source}`, "indexed");
     else if (row.ignored) badge = pill("Zignorowane", "inactive");
     else badge = pill("Wymaga źródła", "error");
 
@@ -685,13 +675,12 @@ function setupControls() {
       }
       chunks.forEach((ch, i) => {
         const badge = ch.is_current ? "AKTYWNY" : "NIEAKTYWNY / WYGASŁY";
-        const title = safeDecode(ch.title || ch.source || "Źródło");
-        const sourcePath = safeDecode(ch.source);
+        const title = ch.title || ch.source || "Źródło";
         html += `
           <details class="sm-expander" ${i < 3 ? "open" : ""}>
             <summary>#${i + 1} · ${escapeHtml(title)} · final=${Number(ch.final_score || 0).toFixed(4)} · rerank=${Number(ch.reranker_score || 0).toFixed(4)} [${badge}]</summary>
             <div class="sm-expander-body">
-              <p class="sm-caption">Plik: <code>${escapeHtml(sourcePath)}</code> · Kategoria: <code>${escapeHtml(ch.category)}</code> · Vector: <code>${Number(ch.vector_score || 0).toFixed(4)}</code> · BM25: <code>${Number(ch.bm25_score || 0).toFixed(4)}</code> · RRF: <code>${Number(ch.rrf_score || 0).toFixed(4)}</code> · Autorytet: <code>${Number(ch.authority_score || 0).toFixed(2)}</code></p>
+              <p class="sm-caption">Plik: <code>${escapeHtml(ch.source)}</code> · Kategoria: <code>${escapeHtml(ch.category)}</code> · Vector: <code>${Number(ch.vector_score || 0).toFixed(4)}</code> · BM25: <code>${Number(ch.bm25_score || 0).toFixed(4)}</code> · RRF: <code>${Number(ch.rrf_score || 0).toFixed(4)}</code> · Autorytet: <code>${Number(ch.authority_score || 0).toFixed(2)}</code></p>
               <pre style="white-space:pre-wrap; margin:0; font-family:inherit;">${escapeHtml(ch.text || "")}</pre>
             </div>
           </details>
