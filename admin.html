@@ -218,11 +218,11 @@
           <div id="mg-list"></div>
 
           <div id="mg-detail-wrap" class="sm-card" hidden style="margin-top:1rem;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-              <h3 id="mg-detail-title" style="margin:0;"></h3>
+            <div class="sm-section-header">
+              <h3 id="mg-detail-title" style="margin:0; min-width:0; overflow-wrap:anywhere;"></h3>
               <button id="mg-detail-close" class="sm-btn" type="button">Zamknij podgląd</button>
             </div>
-            <pre id="mg-detail-meta" style="white-space:pre-wrap; font-size:0.78rem; color:var(--sm-muted);"></pre>
+            <pre id="mg-detail-meta" style="white-space:pre-wrap; overflow-wrap:anywhere; font-size:0.78rem; color:var(--sm-muted);"></pre>
             <div id="mg-detail-chunks"></div>
           </div>
         </section>
@@ -232,7 +232,7 @@
           <h2 style="margin-top:0;">Statystyki pytań i brakujące odpowiedzi</h2>
           <div class="sm-grid-2">
             <div>
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.65rem;">
+              <div class="sm-section-header" style="margin-bottom:0.65rem;">
                 <h3 style="margin:0;">Najczęściej zadawane pytania</h3>
                 <button id="q-reset-all" class="sm-btn sm-btn-sm" type="button">
                   <span class="sm-btn-icon">🗑</span><span class="sm-btn-text">Wyzeruj cały licznik</span>
@@ -241,7 +241,7 @@
               <div id="q-top-wrap" class="sm-card"></div>
             </div>
             <div>
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+              <div class="sm-section-header">
                 <h3 style="margin:0;">Pytania bez odpowiedzi</h3>
                 <label style="font-size:0.8rem; display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
                   <input id="q-show-resolved" type="checkbox"> Pokaż zignorowane i powiązane
@@ -256,8 +256,8 @@
         <section id="tab-tester" hidden>
           <h2 style="margin-top:0;">Tester wyszukiwania (Hybrid BM25 + FAISS + Reranker)</h2>
           <div class="sm-grid-3" style="margin-bottom:0.75rem;">
-            <div style="grid-column: span 2;">
-              <input id="ts-query" class="sm-input" placeholder="np. Ile punktów trzeba zdobyć, żeby zaliczyć kurs?">
+            <div class="sm-col-span-2">
+              <input id="ts-query" class="sm-input" placeholder="np. Kto jest patronem IV LO Lotnik?">
             </div>
             <select id="ts-depth" class="sm-select">
               <option value="concise">concise</option>
