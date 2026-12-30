@@ -804,6 +804,10 @@ async function bootstrap() {
       if (data.token) setStoredToken(data.token);
       await initSession();
     } catch (err) {
+      if (err && err.isServiceUnavailable) {
+        showServiceUnavailableView();
+        return;
+      }
       el("login-error").textContent = err.message;
       el("login-error").hidden = false;
     }
