@@ -361,6 +361,7 @@ function buildFeedbackBox(msg, index, chat) {
 
   let selectedScore = null;
   const commentWrap = document.createElement("div");
+  commentWrap.className = "sm-feedback-comment";
   commentWrap.hidden = true;
   const commentLabel = document.createElement("div");
   commentLabel.className = "sm-caption";
@@ -394,6 +395,9 @@ function buildFeedbackBox(msg, index, chat) {
       if (score < 2) {
         commentLabel.textContent = score === 1 ? "Czego zabrakło?" : "Dlaczego odpowiedź jest błędna?";
         commentWrap.hidden = false;
+        requestAnimationFrame(() => {
+          commentWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
       } else {
         commentWrap.hidden = true;
       }
